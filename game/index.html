@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curator's Loupe — Spot the Difference</title>
+  <link rel="stylesheet" href="./css/atelier.css">
+</head>
+<body>
+  <div id="atelier-app" class="atelier-shell">
+    <div id="urgency-vignette" class="urgency-vignette" aria-hidden="true"></div>
+
+    <header id="studio-hud" class="studio-hud">
+      <div class="brand-cluster">
+        <button id="btn-gallery" class="brand-button" type="button" title="Exhibition Gallery (Esc)">
+          <span class="brand-mark" aria-hidden="true">◎</span>
+          <span class="brand-title">Curator's Loupe</span>
+        </button>
+        <div class="plate-heading">
+          <span id="plate-roman" class="plate-roman">Plate II</span>
+          <h1 id="plate-name" class="plate-name">Midnight Harbor &amp; Lantern Pier</h1>
+          <span id="plate-tier" class="plate-tier">Curator</span>
+        </div>
+      </div>
+
+      <div class="metrics-cluster">
+        <div id="remaining-badge" class="remaining-badge" aria-live="polite">
+          <span id="remaining-count" class="remaining-number">8</span>
+          <span class="remaining-label">Left</span>
+        </div>
+
+        <div id="timer-box" class="timer-box" aria-live="off">
+          <div class="timer-top">
+            <span class="timer-caption">Time</span>
+            <span id="timer-readout" class="timer-readout">01:35</span>
+          </div>
+          <div class="timer-track">
+            <div id="timer-bar" class="timer-bar"></div>
+          </div>
+        </div>
+
+        <div class="score-box">
+          <div class="score-row">
+            <span class="score-caption">Score</span>
+            <span id="score-readout" class="score-readout">0</span>
+          </div>
+          <div class="streak-row">
+            <span id="streak-pill" class="streak-pill">Streak ×1</span>
+            <span id="accuracy-readout" class="accuracy-readout">100%</span>
+          </div>
+        </div>
+
+        <div class="tool-cluster">
+          <button id="btn-hint" class="tool-btn tool-btn-gold" type="button" title="Reveal Hint (H)">
+            <span class="tool-label">Hint</span>
+            <span id="hint-charges" class="tool-badge">3</span>
+          </button>
+          <button id="btn-loupe" class="tool-btn" type="button" aria-pressed="false" title="Toggle Magnifying Loupe (L)">
+            <span class="tool-label">Loupe</span>
+            <span class="tool-key">L</span>
+          </button>
+          <button id="btn-audio" class="tool-btn tool-btn-icon" type="button" aria-pressed="true" title="Toggle Sound (M)">
+            <span id="audio-icon">♪</span>
+          </button>
+          <button id="btn-restart" class="tool-btn tool-btn-icon" type="button" title="Restart Plate (R)">
+            <span>↻</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="inspection-stage" class="inspection-stage">
+      <section class="plate-frame" aria-label="Original Plate">
+        <div class="frame-header">
+          <span class="frame-tag">Original Plate</span>
+          <span id="left-status" class="frame-hint">Click or press Space to mark</span>
+        </div>
+        <div class="canvas-mat">
+          <canvas id="canvas-left" width="600" height="540" tabindex="0"></canvas>
+        </div>
+      </section>
+
+      <section class="plate-frame" aria-label="Altered Plate">
+        <div class="frame-header">
+          <span class="frame-tag frame-tag-alt">Suspected Forgery</span>
+          <span id="right-status" class="frame-hint">Both panels accept marks</span>
+        </div>
+        <div class="canvas-mat">
+          <canvas id="canvas-right" width="600" height="540"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <footer id="studio-footer" class="studio-footer">
+      <div class="progress-cluster">
+        <div id="difference-pips" class="difference-pips" aria-label="Difference progress"></div>
+        <span id="progress-summary" class="progress-summary">0 of 8 found · 8 remaining</span>
+      </div>
+      <div id="discovery-log" class="discovery-log" aria-live="polite">
+        Compare both plates closely. Press H for a compass hint or L for the 2.2× brass loupe.
+      </div>
+      <div class="controls-legend">
+        <span>Click / Space: Mark</span>
+        <span>Arrows / WASD: Aim</span>
+        <span>H: Hint</span>
+        <span>L: Loupe</span>
+      </div>
+    </footer>
+
+    <div id="gallery-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gallery-title">
+      <div class="gallery-sheet">
+        <div class="gallery-header">
+          <div>
+            <h2 id="gallery-title" class="gallery-title">Exhibition Folio</h2>
+            <p id="gallery-subtitle" class="gallery-subtitle">Five original illustrated plates with 45 crafted differences. Select a plate to begin inspection.</p>
+          </div>
+          <div class="gallery-actions">
+            <span id="folio-progress" class="folio-progress">0 / 45 Found</span>
+            <button id="btn-close-gallery" class="primary-btn" type="button">Resume Plate</button>
+          </div>
+        </div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+      </div>
+    </div>
+
+    <div id="result-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="result-card">
+        <div id="result-seal" class="result-seal">★ ★ ★</div>
+        <h2 id="result-title" class="result-title">Forgery Authenticated</h2>
+        <p id="result-caption" class="result-caption">Every discrepancy catalogued before the bell.</p>
+        <div class="result-stats">
+          <div class="stat-cell">
+            <span class="stat-label">Found</span>
+            <strong id="stat-found" class="stat-value">8 / 8</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Time Left</span>
+            <strong id="stat-time" class="stat-value">00:42</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Accuracy</span>
+            <strong id="stat-accuracy" class="stat-value">92%</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Score</span>
+            <strong id="stat-score" class="stat-value">2,840</strong>
+          </div>
+        </div>
+        <div class="result-buttons">
+          <button id="btn-result-replay" class="secondary-btn" type="button">Replay Plate</button>
+          <button id="btn-result-gallery" class="secondary-btn" type="button">All Plates</button>
+          <button id="btn-result-next" class="primary-btn" type="button">Next Plate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
