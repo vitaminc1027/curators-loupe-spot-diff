@@ -78,6 +78,12 @@ export class InputController {
       } else if (key === 'l') {
         e.preventDefault();
         this.engine.toggleLoupe();
+      } else if (key === 'u') {
+        e.preventDefault();
+        this.engine.toggleUv();
+      } else if (key === 'x') {
+        e.preventDefault();
+        this.engine.toggleWager();
       } else if (key === 'r') {
         e.preventDefault();
         this.engine.restartScene();

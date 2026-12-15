@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Curator's Loupe — Spot the Difference</title>
+  <title>Vermilion Loupe — UV Blacklight Spot-the-Difference</title>
   <link rel="stylesheet" href="./css/atelier.css">
 </head>
 <body>
@@ -12,20 +12,20 @@
 
     <header id="studio-hud" class="studio-hud">
       <div class="brand-cluster">
-        <button id="btn-gallery" class="brand-button" type="button" title="Exhibition Gallery (Esc)">
+        <button id="btn-gallery" class="brand-button" type="button" title="12-Plate Atlas & Codex (Esc)">
           <span class="brand-mark" aria-hidden="true">◎</span>
-          <span class="brand-title">Curator's Loupe</span>
+          <span class="brand-title">Vermilion Loupe</span>
         </button>
         <div class="plate-heading">
-          <span id="plate-roman" class="plate-roman">Plate II</span>
-          <h1 id="plate-name" class="plate-name">Midnight Harbor &amp; Lantern Pier</h1>
-          <span id="plate-tier" class="plate-tier">Curator</span>
+          <span id="plate-roman" class="plate-roman">Plate I</span>
+          <h1 id="plate-name" class="plate-name">Venetian Canal &amp; Lantern Bookshop</h1>
+          <span id="plate-tier" class="plate-tier">Apprentice</span>
         </div>
       </div>
 
       <div class="metrics-cluster">
         <div id="remaining-badge" class="remaining-badge" aria-live="polite">
-          <span id="remaining-count" class="remaining-number">8</span>
+          <span id="remaining-count" class="remaining-number">10</span>
           <span class="remaining-label">Left</span>
         </div>
 
@@ -34,9 +34,15 @@
             <span class="timer-caption">Time</span>
             <span id="timer-readout" class="timer-readout">01:35</span>
           </div>
-          <div class="timer-track">
-            <div id="timer-bar" class="timer-bar"></div>
+          <div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div>
+        </div>
+
+        <div id="forger-box" class="timer-box forger-box" title="Rival Forger seals 1 unfound clue at 100%">
+          <div class="timer-top">
+            <span class="timer-caption forger-label">Forger</span>
+            <span id="forger-readout" class="timer-readout forger-num">0%</span>
           </div>
+          <div class="timer-track"><div id="forger-bar" class="timer-bar forger-bar"></div></div>
         </div>
 
         <div class="score-box">
@@ -45,24 +51,30 @@
             <span id="score-readout" class="score-readout">0</span>
           </div>
           <div class="streak-row">
-            <span id="streak-pill" class="streak-pill">Streak ×1</span>
-            <span id="accuracy-readout" class="accuracy-readout">100%</span>
+            <span id="streak-pill" class="streak-pill">×1 · 100%</span>
           </div>
         </div>
 
         <div class="tool-cluster">
-          <button id="btn-hint" class="tool-btn tool-btn-gold" type="button" title="Reveal Hint (H)">
+          <button id="btn-hint" class="tool-btn tool-btn-gold" type="button" title="Compass Hint (H)">
             <span class="tool-label">Hint</span>
             <span id="hint-charges" class="tool-badge">3</span>
           </button>
-          <button id="btn-loupe" class="tool-btn" type="button" aria-pressed="false" title="Toggle Magnifying Loupe (L)">
+          <button id="btn-uv" class="tool-btn tool-btn-uv" type="button" aria-pressed="false" title="365nm UV Blacklight (U)">
+            <span class="tool-label">UV</span>
+            <span class="tool-key">U</span>
+          </button>
+          <button id="btn-loupe" class="tool-btn" type="button" aria-pressed="false" title="2.2× Brass Loupe (L)">
             <span class="tool-label">Loupe</span>
             <span class="tool-key">L</span>
           </button>
-          <button id="btn-audio" class="tool-btn tool-btn-icon" type="button" aria-pressed="true" title="Toggle Sound (M)">
+          <button id="btn-wager" class="tool-btn tool-btn-wager" type="button" aria-pressed="false" title="Double-or-Nothing Wager (X)">
+            <span class="tool-label">×2</span>
+          </button>
+          <button id="btn-audio" class="tool-btn tool-btn-icon" type="button" aria-pressed="true" title="Sound (M)">
             <span id="audio-icon">♪</span>
           </button>
-          <button id="btn-restart" class="tool-btn tool-btn-icon" type="button" title="Restart Plate (R)">
+          <button id="btn-restart" class="tool-btn tool-btn-icon" type="button" title="Restart (R)">
             <span>↻</span>
           </button>
         </div>
@@ -73,17 +85,17 @@
       <section class="plate-frame" aria-label="Original Plate">
         <div class="frame-header">
           <span class="frame-tag">Original Plate</span>
-          <span id="left-status" class="frame-hint">Click or press Space to mark</span>
+          <span id="left-status" class="frame-hint">Click or Space to mark · U for UV</span>
         </div>
         <div class="canvas-mat">
           <canvas id="canvas-left" width="600" height="540" tabindex="0"></canvas>
         </div>
       </section>
 
-      <section class="plate-frame" aria-label="Altered Plate">
+      <section class="plate-frame" aria-label="Suspected Forgery">
         <div class="frame-header">
           <span class="frame-tag frame-tag-alt">Suspected Forgery</span>
-          <span id="right-status" class="frame-hint">Both panels accept marks</span>
+          <span id="right-status" class="frame-hint">Beat the Rival Forger's wax seal</span>
         </div>
         <div class="canvas-mat">
           <canvas id="canvas-right" width="600" height="540"></canvas>
@@ -94,16 +106,16 @@
     <footer id="studio-footer" class="studio-footer">
       <div class="progress-cluster">
         <div id="difference-pips" class="difference-pips" aria-label="Difference progress"></div>
-        <span id="progress-summary" class="progress-summary">0 of 8 found · 8 remaining</span>
+        <span id="progress-summary" class="progress-summary">0 of 10 found · 10 remaining</span>
       </div>
       <div id="discovery-log" class="discovery-log" aria-live="polite">
-        Compare both plates closely. Press H for a compass hint or L for the 2.2× brass loupe.
+        Compare both plates. Press U for UV Blacklight, L for 2.2× Loupe, or H for Compass Hint.
       </div>
       <div class="controls-legend">
-        <span>Click / Space: Mark</span>
-        <span>Arrows / WASD: Aim</span>
-        <span>H: Hint</span>
+        <span>U: UV Light</span>
         <span>L: Loupe</span>
+        <span>H: Hint</span>
+        <span>X: Wager ×2</span>
       </div>
     </footer>
 
@@ -111,15 +123,16 @@
       <div class="gallery-sheet">
         <div class="gallery-header">
           <div>
-            <h2 id="gallery-title" class="gallery-title">Exhibition Folio</h2>
-            <p id="gallery-subtitle" class="gallery-subtitle">Five original illustrated plates with 45 crafted differences. Select a plate to begin inspection.</p>
+            <h2 id="gallery-title" class="gallery-title">Exhibition Atlas &amp; Detective Codex</h2>
+            <p class="gallery-subtitle">12 escalating illustrated plates · 111 differences across 8 forgery classes · UV varnish &amp; Rival Forger.</p>
           </div>
           <div class="gallery-actions">
-            <span id="folio-progress" class="folio-progress">0 / 45 Found</span>
+            <span id="folio-progress" class="folio-progress">0 / 111 Lies</span>
             <button id="btn-close-gallery" class="primary-btn" type="button">Resume Plate</button>
           </div>
         </div>
-        <div id="gallery-grid" class="gallery-grid"></div>
+        <div id="gallery-grid" class="gallery-grid atlas-grid-12"></div>
+        <div id="codex-strip" class="codex-strip"></div>
       </div>
     </div>
 
@@ -129,26 +142,14 @@
         <h2 id="result-title" class="result-title">Forgery Authenticated</h2>
         <p id="result-caption" class="result-caption">Every discrepancy catalogued before the bell.</p>
         <div class="result-stats">
-          <div class="stat-cell">
-            <span class="stat-label">Found</span>
-            <strong id="stat-found" class="stat-value">8 / 8</strong>
-          </div>
-          <div class="stat-cell">
-            <span class="stat-label">Time Left</span>
-            <strong id="stat-time" class="stat-value">00:42</strong>
-          </div>
-          <div class="stat-cell">
-            <span class="stat-label">Accuracy</span>
-            <strong id="stat-accuracy" class="stat-value">92%</strong>
-          </div>
-          <div class="stat-cell">
-            <span class="stat-label">Score</span>
-            <strong id="stat-score" class="stat-value">2,840</strong>
-          </div>
+          <div class="stat-cell"><span class="stat-label">Found</span><strong id="stat-found" class="stat-value">10 / 10</strong></div>
+          <div class="stat-cell"><span class="stat-label">Time Left</span><strong id="stat-time" class="stat-value">00:42</strong></div>
+          <div class="stat-cell"><span class="stat-label">Accuracy</span><strong id="stat-accuracy" class="stat-value">92%</strong></div>
+          <div class="stat-cell"><span class="stat-label">Score</span><strong id="stat-score" class="stat-value">3,420</strong></div>
         </div>
         <div class="result-buttons">
-          <button id="btn-result-replay" class="secondary-btn" type="button">Replay Plate</button>
-          <button id="btn-result-gallery" class="secondary-btn" type="button">All Plates</button>
+          <button id="btn-result-replay" class="secondary-btn" type="button">Replay</button>
+          <button id="btn-result-gallery" class="secondary-btn" type="button">12-Plate Atlas</button>
           <button id="btn-result-next" class="primary-btn" type="button">Next Plate</button>
         </div>
       </div>

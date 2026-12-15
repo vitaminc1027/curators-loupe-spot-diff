@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/vitaminc1027/curators-loupe-spot-diff/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/vitaminc1027/curators-loupe-spot-diff/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 
-**Curator's Loupe** is an original, zero-dependency HTML5 spot-the-difference game set in a nocturnal museum conservation studio. Compare five handcrafted, escalating illustrated plates (45 subtle differences total) side by side with a synchronized twin reticle, 2.2× brass magnifying loupe (`L`), golden compass hint sonar (`H`), combo streaks, miss penalties, low-time urgency vignette, procedural Web Audio sound effects, and full mouse + keyboard controls.
+**Vermilion Loupe** is an original, zero-dependency HTML5 spot-the-difference game: sweep a **365nm UV Blacklight Lens (`U`)** to expose invisible varnish forgeries while racing the **Rival Master Forger's wax seal** (who burns an unfound clue every 22s unless pushed back by streaks or frozen). Features **12 escalating gouache-textured plates (111 differences)** across 4 dense architectural worlds, **8 Forgery Lie Classes (Detective Codex)**, a 2.2× brass magnifying loupe (`L`), Double-or-Nothing Wager (`X`), golden compass sonar hints (`H`), procedural Web Audio synthesis, and full keyboard + mouse play.
 
 ## Run it
 

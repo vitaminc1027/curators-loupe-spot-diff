@@ -26,7 +26,7 @@ function bootstrapGame() {
   if (shotMode) {
     frozen = true;
     engine.applyShowcaseState(shotMode);
-    if (shotMode === 'gallery-folio') {
+    if (shotMode === 'atlas-codex') {
       hud.openGallery();
     }
     hud.syncAll();

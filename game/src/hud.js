@@ -1,6 +1,7 @@
-// DOM HUD, Exhibition Gallery with live canvas thumbnails, and Plate Result overlay.
+// DOM HUD, Forger wax-seal threat meter, 12-Plate Exhibition Atlas & 8-Class Detective Codex.
 
 import { SCENE_W, SCENE_H } from './renderer.js';
+import { LIE_CLASSES } from './engine/DifferenceCodex.js';
 
 function formatClock(seconds) {
   const clamped = Math.max(0, Math.ceil(seconds));
@@ -21,12 +22,15 @@ export class HudController {
     this.remainingCount = document.getElementById('remaining-count');
     this.timerReadout = document.getElementById('timer-readout');
     this.timerBar = document.getElementById('timer-bar');
+    this.forgerReadout = document.getElementById('forger-readout');
+    this.forgerBar = document.getElementById('forger-bar');
     this.scoreReadout = document.getElementById('score-readout');
     this.streakPill = document.getElementById('streak-pill');
-    this.accuracyReadout = document.getElementById('accuracy-readout');
     this.hintCharges = document.getElementById('hint-charges');
     this.btnHint = document.getElementById('btn-hint');
+    this.btnUv = document.getElementById('btn-uv');
     this.btnLoupe = document.getElementById('btn-loupe');
+    this.btnWager = document.getElementById('btn-wager');
     this.btnAudio = document.getElementById('btn-audio');
     this.audioIcon = document.getElementById('audio-icon');
     this.btnRestart = document.getElementById('btn-restart');
@@ -37,6 +41,7 @@ export class HudController {
 
     this.galleryOverlay = document.getElementById('gallery-overlay');
     this.galleryGrid = document.getElementById('gallery-grid');
+    this.codexStrip = document.getElementById('codex-strip');
     this.folioProgress = document.getElementById('folio-progress');
     this.btnCloseGallery = document.getElementById('btn-close-gallery');
 
@@ -59,7 +64,9 @@ export class HudController {
 
   bindButtons() {
     this.btnHint.addEventListener('click', () => this.engine.requestHint());
+    this.btnUv.addEventListener('click', () => this.engine.toggleUv());
     this.btnLoupe.addEventListener('click', () => this.engine.toggleLoupe());
+    this.btnWager.addEventListener('click', () => this.engine.toggleWager());
     this.btnRestart.addEventListener('click', () => {
       this.hideResult();
       this.engine.restartScene();
@@ -70,7 +77,6 @@ export class HudController {
     });
     this.btnGallery.addEventListener('click', () => this.openGallery());
     this.btnCloseGallery.addEventListener('click', () => this.closeGallery());
-
     this.btnResultReplay.addEventListener('click', () => {
       this.hideResult();
       this.engine.restartScene();
@@ -107,11 +113,8 @@ export class HudController {
   }
 
   toggleGallery() {
-    if (this.galleryOverlay.classList.contains('hidden')) {
-      this.openGallery();
-    } else {
-      this.closeGallery();
-    }
+    if (this.galleryOverlay.classList.contains('hidden')) this.openGallery();
+    else this.closeGallery();
   }
 
   hideResult() {
@@ -121,7 +124,7 @@ export class HudController {
   buildGalleryCards() {
     const totalDiffs = this.engine.scenes.reduce((sum, s) => sum + s.differences.length, 0);
     const totalFound = this.engine.getTotalFoundAcrossFolio();
-    this.folioProgress.textContent = `${totalFound} / ${totalDiffs} Found`;
+    this.folioProgress.textContent = `${totalFound} / ${totalDiffs} Lies · ${this.engine.codex.getUnlockedKinds()}/8 Classes`;
 
     this.galleryGrid.innerHTML = '';
     this.engine.scenes.forEach((scene, idx) => {
@@ -132,12 +135,12 @@ export class HudController {
 
       const thumb = document.createElement('canvas');
       thumb.className = 'gallery-thumb';
-      thumb.width = 300;
-      thumb.height = 270;
+      thumb.width = 240;
+      thumb.height = 132;
       const tctx = thumb.getContext('2d');
       tctx.save();
-      tctx.scale(300 / SCENE_W, 270 / SCENE_H);
-      scene.render(tctx, false, 1.5);
+      tctx.scale(240 / SCENE_W, 216 / SCENE_H);
+      scene.render(tctx, false, 1.5, false);
       tctx.restore();
 
       const meta = document.createElement('div');
@@ -146,7 +149,7 @@ export class HudController {
       const starText = '★'.repeat(stars) + '☆'.repeat(3 - stars);
       const statusText = record?.cleared
         ? `Best ${record.bestScore.toLocaleString()}`
-        : `${scene.differences.length} differences`;
+        : `${scene.differences.length} lies`;
 
       meta.innerHTML = `
         <div class="gallery-plate-top">
@@ -169,12 +172,22 @@ export class HudController {
       });
       this.galleryGrid.appendChild(card);
     });
+
+    // 8-Class Detective Codex strip
+    this.codexStrip.innerHTML = LIE_CLASSES.map((c) => {
+      const n = this.engine.codex.counts[c.id] || 0;
+      return `<span class="codex-pill ${n > 0 ? 'is-seen' : ''}" style="--pill-accent:${c.color}"><b>${c.badge}</b> ${c.name} <em>${n}</em></span>`;
+    }).join('');
   }
 
   syncClockOnly() {
     this.timerReadout.textContent = formatClock(this.engine.timeLeft);
     const pct = Math.max(0, Math.min(100, (this.engine.timeLeft / this.engine.timeLimit) * 100));
     this.timerBar.style.width = `${pct.toFixed(1)}%`;
+
+    const threat = this.engine.forger.getThreatPercent();
+    this.forgerReadout.textContent = this.engine.forger.freezeSeconds > 0 ? 'FROZEN' : `${threat}%`;
+    this.forgerBar.style.width = `${threat}%`;
     this.shell.classList.toggle('is-urgent', this.engine.isUrgent);
   }
 
@@ -182,25 +195,31 @@ export class HudController {
     const scene = this.engine.currentScene;
     const total = scene.differences.length;
     const found = this.engine.foundSet.size;
-    const left = total - found;
+    const sealed = this.engine.forger.sealedIds.size;
+    const left = Math.max(0, total - found - sealed);
 
     this.plateRoman.textContent = scene.roman;
     this.plateName.textContent = scene.title;
     this.plateTier.textContent = scene.tier;
     this.remainingCount.textContent = String(left);
     this.scoreReadout.textContent = this.engine.score.toLocaleString();
-    this.streakPill.textContent = `Streak ×${Math.max(1, this.engine.streak)}`;
-    this.accuracyReadout.textContent = `${this.engine.accuracy}%`;
+    this.streakPill.textContent = `×${Math.max(1, this.engine.streak)} · ${this.engine.accuracy}%`;
     this.hintCharges.textContent = String(this.engine.hintsLeft);
     this.btnHint.disabled = this.engine.hintsLeft <= 0 || this.engine.status !== 'playing';
+    this.btnUv.setAttribute('aria-pressed', String(this.engine.uvEnabled));
     this.btnLoupe.setAttribute('aria-pressed', String(this.engine.loupeEnabled));
+    this.btnWager.setAttribute('aria-pressed', String(this.engine.forger.wagerActive));
     this.discoveryLog.textContent = this.engine.lastLog;
-    this.progressSummary.textContent = `${found} of ${total} found · ${left} remaining`;
+    this.progressSummary.textContent = sealed > 0
+      ? `${found} found · ${sealed} sealed · ${left} left`
+      : `${found} of ${total} found · ${left} remaining`;
 
     this.pipsContainer.innerHTML = '';
     for (let i = 0; i < total; i++) {
       const pip = document.createElement('span');
-      pip.className = 'pip' + (i < found ? ' is-found' : '');
+      if (i < found) pip.className = 'pip is-found';
+      else if (i < found + sealed) pip.className = 'pip is-sealed';
+      else pip.className = 'pip';
       this.pipsContainer.appendChild(pip);
     }
 
@@ -212,8 +231,8 @@ export class HudController {
       this.resultSeal.textContent = won ? '★ '.repeat(stars).trim() + ' ☆'.repeat(3 - stars) : '⌛';
       this.resultTitle.textContent = won ? 'Forgery Authenticated' : 'Exhibition Bell Rang';
       this.resultCaption.textContent = won
-        ? `All ${total} discrepancies on ${scene.roman} catalogued with ${this.engine.accuracy}% accuracy.`
-        : `You spotted ${found} of ${total} discrepancies before time ran out.`;
+        ? `Catalogued ${found}/${total} lies on ${scene.roman} (${sealed} lost to Forger).`
+        : `Spotted ${found} of ${total} lies before the bell.`;
       this.statFound.textContent = `${found} / ${total}`;
       this.statTime.textContent = formatClock(this.engine.timeLeft);
       this.statAccuracy.textContent = `${this.engine.accuracy}%`;

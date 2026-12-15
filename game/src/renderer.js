@@ -1,5 +1,5 @@
 // Twin high-DPI canvas renderer with synced reticle, 2.2x brass magnifying loupe,
-// hand-drawn ink discovery rings, and golden compass hint sonar.
+// 365nm UV Blacklight Lens, Forger wax seals, found ink rings, and golden hint sonar.
 
 export const SCENE_W = 600;
 export const SCENE_H = 540;
@@ -13,11 +13,9 @@ export class TwinCanvasRenderer {
     this.engine = engine;
     this.particles = particles;
 
-    // Offscreen buffers for crisp loupe magnification without re-running scene draw
     this.leftBuffer = document.createElement('canvas');
     this.rightBuffer = document.createElement('canvas');
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-
     this.grainPattern = this.createPaperGrain();
     this.configureCanvasSize();
   }
@@ -41,11 +39,10 @@ export class TwinCanvasRenderer {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     };
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 460; i++) {
       const x = rand() * 96;
       const y = rand() * 96;
-      const bright = rand() > 0.5;
-      tctx.fillStyle = bright ? 'rgba(255,248,232,0.03)' : 'rgba(18,22,30,0.035)';
+      tctx.fillStyle = rand() > 0.5 ? 'rgba(255,248,232,0.032)' : 'rgba(18,22,30,0.04)';
       tctx.fillRect(x, y, 1.5, 1.5);
     }
     return tile;
@@ -54,7 +51,6 @@ export class TwinCanvasRenderer {
   renderFrame(timeSec) {
     const scene = this.engine.currentScene;
     const shake = this.particles.getShakeOffset(timeSec);
-
     this.renderPanel(this.leftCtx, this.leftBuffer, scene, false, 'left', timeSec, shake);
     this.renderPanel(this.rightCtx, this.rightBuffer, scene, true, 'right', timeSec, shake);
   }
@@ -65,49 +61,42 @@ export class TwinCanvasRenderer {
     bctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     bctx.clearRect(0, 0, SCENE_W, SCENE_H);
 
-    scene.render(bctx, isAltered, timeSec);
+    scene.render(bctx, isAltered, timeSec, false);
 
-    // Subtle archival linen grain + warm vignette border
     const pat = bctx.createPattern(this.grainPattern, 'repeat');
     if (pat) {
       bctx.fillStyle = pat;
       bctx.fillRect(0, 0, SCENE_W, SCENE_H);
     }
-    const vig = bctx.createRadialGradient(
-      SCENE_W * 0.5,
-      SCENE_H * 0.5,
-      SCENE_W * 0.34,
-      SCENE_W * 0.5,
-      SCENE_H * 0.5,
-      SCENE_W * 0.68
-    );
+    const vig = bctx.createRadialGradient(300, 270, 200, 300, 270, 410);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(12,14,20,0.22)');
+    vig.addColorStop(1, 'rgba(12,14,20,0.24)');
     bctx.fillStyle = vig;
     bctx.fillRect(0, 0, SCENE_W, SCENE_H);
     bctx.restore();
 
-    // Composite onto visible canvas with optional miss-shake
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.drawImage(buffer, shake.dx * this.dpr, shake.dy * this.dpr);
-
     ctx.setTransform(this.dpr, 0, 0, this.dpr, shake.dx * this.dpr, shake.dy * this.dpr);
 
-    // Draw found difference markers on BOTH plates
-    this.drawFoundMarkers(ctx, scene, timeSec);
+    // Draw UV Blacklight Lens revealing invisible varnish lies inside the beam
+    if (this.engine.cursor.visible && this.engine.status === 'playing' && this.engine.uvEnabled) {
+      this.drawUvBlacklightBeam(ctx, scene, isAltered, this.engine.cursor.x, this.engine.cursor.y, timeSec);
+    }
 
-    // Draw active hint sonar on BOTH plates
+    // Draw found markers & Rival Forger wax seals on BOTH plates
+    this.drawFoundMarkers(ctx, scene, timeSec);
+    this.drawForgerWaxSeals(ctx, scene);
+
     if (this.engine.activeHint) {
       this.drawHintSonar(ctx, this.engine.activeHint, timeSec);
     }
 
-    // Draw particle bursts, miss crosses, and floating callouts on BOTH plates
     this.particles.draw(ctx);
 
-    // Draw synced cursor reticle or 2.2x brass magnifying loupe
-    if (this.engine.cursor.visible && this.engine.status === 'playing') {
+    if (this.engine.cursor.visible && this.engine.status === 'playing' && !this.engine.uvEnabled) {
       if (this.engine.loupeEnabled) {
         this.drawMagnifyingLoupe(ctx, buffer, this.engine.cursor.x, this.engine.cursor.y, side === this.engine.cursor.activeSide);
       } else {
@@ -118,107 +107,167 @@ export class TwinCanvasRenderer {
     ctx.restore();
   }
 
+  drawUvBlacklightBeam(ctx, scene, isAltered, x, y, timeSec) {
+    const r = 68;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Deep ultraviolet filter tint inside beam
+    ctx.fillStyle = 'rgba(28, 12, 68, 0.62)';
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+    // Render scene's invisible UV varnish layer inside the beam!
+    scene.render(ctx, isAltered, timeSec, true);
+
+    const beamGrad = ctx.createRadialGradient(x, y, 8, x, y, r);
+    beamGrad.addColorStop(0, 'rgba(192, 132, 252, 0.22)');
+    beamGrad.addColorStop(1, 'rgba(88, 28, 135, 0.35)');
+    ctx.fillStyle = beamGrad;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+
+    // Glowing violet lamp rim + "UV 365nm" micro-pill
+    ctx.save();
+    ctx.strokeStyle = 'rgba(15, 10, 32, 0.85)';
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#d946ef';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(24, 12, 52, 0.94)';
+    ctx.beginPath();
+    ctx.roundRect(x - 34, y - r - 22, 68, 18, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#e879f9';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = '#f5d0fe';
+    ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('UV 365nm', x, y - r - 13);
+    ctx.restore();
+  }
+
+  drawForgerWaxSeals(ctx, scene) {
+    for (const diffId of this.engine.forger.sealedIds) {
+      const diff = scene.differences.find((d) => d.id === diffId);
+      if (!diff) continue;
+      ctx.save();
+      ctx.translate(diff.x, diff.y);
+      ctx.fillStyle = 'rgba(159, 18, 57, 0.88)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fda4af';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      ctx.fillStyle = '#fff1f2';
+      ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SEALED', 0, 0.5);
+      ctx.restore();
+    }
+  }
+
   drawFoundMarkers(ctx, scene, timeSec) {
-    const order = this.engine.foundOrder;
-    order.forEach((diffId, idx) => {
+    this.engine.foundOrder.forEach((diffId, idx) => {
       const diff = scene.differences.find((d) => d.id === diffId);
       if (!diff) return;
-      const r = Math.max(22, diff.r * 0.92);
-      const pulse = 1 + Math.sin(timeSec * 3.2 + idx) * 0.025;
+      const r = Math.max(21, diff.r * 0.92);
+      const pulse = 1 + Math.sin(timeSec * 3.2 + idx) * 0.024;
 
       ctx.save();
       ctx.translate(diff.x, diff.y);
       ctx.scale(pulse, pulse);
 
-      // Soft dark halo so the emerald/gold ring pops on both bright and dark illustrations
-      ctx.strokeStyle = 'rgba(10, 15, 24, 0.72)';
-      ctx.lineWidth = 7.5;
+      ctx.strokeStyle = 'rgba(10, 15, 24, 0.76)';
+      ctx.lineWidth = 7.2;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Primary verdigris jade ink ring
-      ctx.strokeStyle = '#2dd4bf';
-      ctx.lineWidth = 3.6;
+      ctx.strokeStyle = diff.uvOnly ? '#e879f9' : '#2dd4bf';
+      ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Inner delicate gilded brass accent ring
       ctx.strokeStyle = 'rgba(230, 184, 76, 0.92)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([7, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 4]);
       ctx.beginPath();
       ctx.arc(0, 0, r - 4.5, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Numbered curator seal badge at top-right of the ring
       const bx = r * 0.72;
       const by = -r * 0.72;
       ctx.fillStyle = '#141b26';
       ctx.beginPath();
-      ctx.arc(bx, by, 10, 0, Math.PI * 2);
+      ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#2dd4bf';
+      ctx.strokeStyle = diff.uvOnly ? '#e879f9' : '#2dd4bf';
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.fillStyle = '#f7f1e3';
-      ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '700 10.5px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(String(idx + 1), bx, by + 0.5);
-
       ctx.restore();
     });
   }
 
   drawHintSonar(ctx, hint, timeSec) {
     const wave = (timeSec * 1.45) % 1;
-    const outerR = 26 + wave * 36;
+    const outerR = 26 + wave * 34;
     const alpha = Math.max(0, 1 - wave);
 
     ctx.save();
     ctx.translate(hint.x, hint.y);
-
-    // Expanding golden sonar ring
     ctx.strokeStyle = `rgba(230, 184, 76, ${alpha * 0.9})`;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(0, 0, outerR, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Steady luminous focus halo
     ctx.fillStyle = 'rgba(230, 184, 76, 0.2)';
     ctx.beginPath();
-    ctx.arc(0, 0, 38, 0, Math.PI * 2);
+    ctx.arc(0, 0, 36, 0, Math.PI * 2);
     ctx.fill();
 
-    // High-contrast dark backdrop ring + rotating brass compass brackets
-    ctx.strokeStyle = 'rgba(15, 23, 42, 0.72)';
-    ctx.lineWidth = 6.5;
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+    ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.arc(0, 0, 32, 0, Math.PI * 2);
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.save();
     ctx.rotate(timeSec * 0.8);
     ctx.strokeStyle = '#fde047';
-    ctx.lineWidth = 3.4;
-    const arm = 32;
+    ctx.lineWidth = 3.2;
     for (let i = 0; i < 4; i++) {
       ctx.rotate(Math.PI / 2);
       ctx.beginPath();
-      ctx.arc(0, 0, arm, -0.4, 0.4);
+      ctx.arc(0, 0, 30, -0.4, 0.4);
       ctx.stroke();
     }
     ctx.restore();
 
-    // Crisp "HINT" pill above sonar ring
-    ctx.fillStyle = 'rgba(20, 24, 33, 0.9)';
+    ctx.fillStyle = 'rgba(20, 24, 33, 0.92)';
     ctx.beginPath();
-    ctx.roundRect(-24, -56, 48, 18, 5);
+    ctx.roundRect(-24, -54, 48, 18, 5);
     ctx.fill();
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 1.4;
@@ -227,8 +276,7 @@ export class TwinCanvasRenderer {
     ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('HINT', 0, -47);
-
+    ctx.fillText('HINT', 0, -45);
     ctx.restore();
   }
 
@@ -237,22 +285,19 @@ export class TwinCanvasRenderer {
     ctx.translate(x, y);
     ctx.strokeStyle = isPrimary ? 'rgba(230, 184, 76, 0.92)' : 'rgba(247, 241, 227, 0.72)';
     ctx.lineWidth = isPrimary ? 1.8 : 1.4;
-
     ctx.beginPath();
     ctx.arc(0, 0, 14, 0, Math.PI * 2);
     ctx.stroke();
-
     ctx.beginPath();
-    ctx.moveTo(-21, 0);
+    ctx.moveTo(-20, 0);
     ctx.lineTo(-9, 0);
     ctx.moveTo(9, 0);
-    ctx.lineTo(21, 0);
-    ctx.moveTo(0, -21);
+    ctx.lineTo(20, 0);
+    ctx.moveTo(0, -20);
     ctx.lineTo(0, -9);
     ctx.moveTo(0, 9);
-    ctx.lineTo(0, 21);
+    ctx.lineTo(0, 20);
     ctx.stroke();
-
     ctx.fillStyle = isPrimary ? '#e6b84c' : '#f7f1e3';
     ctx.beginPath();
     ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
@@ -264,9 +309,7 @@ export class TwinCanvasRenderer {
     const radius = 58;
     const zoom = 2.2;
     const srcSize = (radius * 2) / zoom;
-
     ctx.save();
-    // Drop shadow behind brass lens
     ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
     ctx.shadowBlur = 16;
     ctx.beginPath();
@@ -275,7 +318,6 @@ export class TwinCanvasRenderer {
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    // Clipped 2.2x magnified interior
     ctx.save();
     ctx.beginPath();
     ctx.arc(x, y, radius - 3, 0, Math.PI * 2);
@@ -291,33 +333,13 @@ export class TwinCanvasRenderer {
       radius * 2,
       radius * 2
     );
-
-    // Subtle glass reflection arc
-    const glassGrad = ctx.createLinearGradient(x - radius, y - radius, x + radius, y + radius);
-    glassGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-    glassGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.03)');
-    glassGrad.addColorStop(1, 'rgba(0, 0, 0, 0.14)');
-    ctx.fillStyle = glassGrad;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     ctx.restore();
 
-    // Brass rim & precision center dot
     ctx.strokeStyle = isPrimary ? '#e6b84c' : '#cbd5e1';
     ctx.lineWidth = 4.5;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(20, 24, 33, 0.8)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(x, y, radius + 2.2, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#e6b84c';
-    ctx.beginPath();
-    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-    ctx.fill();
     ctx.restore();
   }
 }

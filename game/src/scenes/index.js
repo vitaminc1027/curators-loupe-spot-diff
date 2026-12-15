@@ -1,15 +1,5 @@
-// Registry of all five escalating original illustrated plates (45 total differences).
+// Exports the 12-plate Exhibition Atlas registry.
 
-import { conservatoryScene } from './conservatory.js';
-import { harborScene } from './harbor.js';
-import { clockmakerScene } from './clockmaker.js';
-import { orientExpressScene } from './orientExpress.js';
-import { observatoryScene } from './observatory.js';
+import { PLATES } from './PlateRegistry.js';
 
-export const SCENES = [
-  conservatoryScene,
-  harborScene,
-  clockmakerScene,
-  orientExpressScene,
-  observatoryScene,
-];
+export const SCENES = PLATES;
